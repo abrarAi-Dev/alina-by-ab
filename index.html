@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#17122b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Alina">
+<title>Alina by AB</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.svg">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:radial-gradient(900px 500px at 80% -10%,#5b3df5,transparent),radial-gradient(700px 500px at 0% 110%,#0ea5a4,transparent),#17122b;color:#fff;min-height:100vh;padding:22px}
+.wrap{max-width:880px;margin:auto}.orb{width:110px;height:110px;border-radius:50%;margin:18px auto;background:radial-gradient(circle at 35% 30%,#fff,#f9a8d4 35%,#8b5cf6 70%,#312e81);box-shadow:0 0 70px #8b5cf6aa;animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}h1{text-align:center;font-size:52px;margin:8px 0 4px}.sub{text-align:center;opacity:.85;margin-bottom:22px}
+.card{background:#ffffff14;border:1px solid #ffffff2a;border-radius:22px;padding:18px;margin:14px 0;backdrop-filter:blur(14px)}
+textarea,input,select{width:100%;padding:14px;border-radius:14px;border:1px solid #ffffff33;background:#00000033;color:#fff;font-size:16px;margin:6px 0}
+button{background:#fff;color:#17122b;border:0;border-radius:999px;padding:13px 20px;font-weight:700;font-size:16px;margin:6px 6px 6px 0;cursor:pointer}
+button.ghost{background:#ffffff22;color:#fff}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.mode{padding:16px;border-radius:18px;background:#ffffff12;border:1px solid #ffffff26;cursor:pointer}.mode b{display:block;font-size:18px}.mode span{opacity:.8;font-size:14px}
+li{margin:8px 0}.small{opacity:.78;font-size:14px;line-height:1.55}.gate{border-color:#fbbf24aa;background:#f59e0b22}
+</style>
+</head>
+<body><div class="wrap">
+<div class="orb"></div><h1>Alina</h1>
+<p class="sub">Hi AB, I am Alina. Tell me the outcome. I will plan it, keep it moving, and ask before anything sensitive.</p>
+
+<div class="card">
+<label><b>Outcome command</b></label>
+<textarea id="cmd" rows="3" placeholder="Example: Plan my Columbia week, remind me health enrollment, draft one LinkedIn post"></textarea>
+<button onclick="plan()">Plan it</button>
+<button class="ghost" onclick="listen()">Voice input</button>
+<button class="ghost" onclick="speak(outcomeText())">Alina, speak</button>
+<div id="planOut"></div>
+</div>
+
+<div class="grid" id="modes"></div>
+
+<div class="card"><h2>Today with Alina</h2><ul id="items"></ul>
+<input id="newItem" placeholder="Add task, reminder, note, money item, or content idea">
+<button onclick="addItem()">Add</button>
+<button class="ghost" onclick="exportData()">Export</button>
+<label class="small">Import <input type="file" accept="application/json" onchange="importData(event)"></label>
+</div>
+
+<div class="card gate"><h2>Approval gates</h2>
+<p class="small">Alina never sends email, buys, deletes, posts publicly, or changes accounts on her own. She prepares the draft, shows the exact action, and waits for your yes. That is the rule, always.</p></div>
+
+<div class="card"><h2>Use Alina on every Apple device</h2>
+<p class="small"><b>iPhone and iPad:</b> open this page in Safari, tap Share, tap Add to Home Screen, name her Alina. She opens full screen like an app.</p>
+<p class="small"><b>Mac:</b> open in Safari, File, Add to Dock. Or keep this tab pinned.</p>
+<p class="small"><b>Apple Watch:</b> use Siri Shortcuts below. Watch opens Alina on iPhone or dictates a reminder into your list.</p>
+<p class="small"><b>Siri Shortcuts recipes:</b> Shortcuts app, plus, Add Action, Open URLs, paste this page link, name it Alina. Second shortcut: Dictate Text, then Add Reminder or Add to Notes, name it Tell Alina. Third: Get Current Location plus Send Message to yourself only after you confirm, name it Alina I am here.</p>
+<p class="small"><b>Home Screen and Focus:</b> add the Alina shortcut widget to Home Screen. In Focus settings, allow Alina shortcut on Work Focus for office mode and Personal Focus for home mode.</p>
+</div>
+
+<div class="card"><h2>Privacy and sync</h2>
+<p class="small">Local first. Your items stay in this browser on this device. Export and import moves them safely. Optional sync can connect later to your AB Jarvis hub on home Wi-Fi or your Supabase sync, only after you approve. No purchases. No fake claims. Alina prepares and tracks, you approve sensitive steps.</p>
+<p class="small">Concept inspired by a Vaibhav Sisinty reel about outcome agents. Alina is original, built for AB.</p></div>
+</div>
+<script>
+const modes=[["Tasks","One clear next step"],["Reminders","Gentle, on time"],["Notes","Capture fast"],["Money","After tax picture"],["Content","Ideas to posts"],["Office","Calm daily help"]];
+let mode="Tasks";
+const modesEl=document.getElementById("modes");
+modes.forEach(([name,desc])=>{const d=document.createElement("div");d.className="mode";d.innerHTML="<b>"+name+"</b><span>"+desc+"</span>";d.onclick=()=>{mode=name;speak(name+" mode. I am ready.")};modesEl.appendChild(d)});
+let items=JSON.parse(localStorage.getItem("alina-items")||'["Morning lines with Alina","One clear next step today"]');
+function save(){localStorage.setItem("alina-items",JSON.stringify(items));render()}
+function render(){document.getElementById("items").innerHTML=items.map((x,i)=>"<li>"+x+" <button class='ghost' onclick='doneItem("+i+")'>Done</button></li>").join("")||"<li>All clear. Well done, AB.</li>"}
+function addItem(){const v=document.getElementById("newItem").value.trim();if(!v)return;items.unshift(mode+": "+v);document.getElementById("newItem").value="";save();speak("Added, AB. I will keep it in front of us.")}
+function doneItem(i){items.splice(i,1);save()}
+function outcomeText(){return document.getElementById("cmd").value.trim()||"Tell me the outcome, AB."}
+function plan(){const goal=outcomeText();const steps=["Understand the outcome: "+goal,"Break it into small steps you can finish today","Prepare drafts, lists, and reminders first","Ask your approval before send, buy, delete, or post","Track it until done, then report simply"];
+document.getElementById("planOut").innerHTML="<h3>Alina plan</h3><ol>"+steps.map(s=>"<li>"+s+"</li>").join("")+"</ol>";
+items.unshift("Outcome: "+goal);save();speak("Plan ready, AB. I will ask before anything sensitive.")}
+function speak(text){if(!("speechSynthesis" in window))return;const u=new SpeechSynthesisUtterance(text);u.rate=.96;const v=speechSynthesis.getVoices().find(v=>/female|samantha|zira|karen|moira/i.test(v.name));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}
+function listen(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){alert("Voice input is not supported in this browser. Type it, or use Siri dictation on the keyboard.");return}
+const r=new R();r.lang="en-US";r.onresult=e=>{document.getElementById("cmd").value=e.results[0][0].transcript;plan()};r.start()}
+function exportData(){const blob=new Blob([JSON.stringify({items},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="alina-export.json";a.click()}
+function importData(e){const f=e.target.files[0];if(!f)return;f.text().then(t=>{items=JSON.parse(t).items||items;save()})}
+render();
+if("serviceWorker" in navigator){navigator.serviceWorker.register("service-worker.js")}
+</script></body></html>
